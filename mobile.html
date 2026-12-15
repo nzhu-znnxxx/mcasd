@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en" class="nojs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="MCASD">
+<meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>MCASD — Mobile</title>
+<meta name="description" content="A working, scrollable website prototype for the Museum of Contemporary Art San Diego in La Jolla, built on a Lake Blue window-frame grid with orange, yellow, pink and green colour fields. On desktop each grid cell grows, fills with colour and reveals details on hover; on phones cards expand on tap and a full-screen colour menu slides in with accordion sections.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--lb:#008C96;--or:#FD5526;--ye:#FABB01;--pk:#EA92C4;--gr:#CFDE79;--ink:#000;--mut:#5f6466;--rule:#9fd3d6;--e:cubic-bezier(.65,0,.35,1);--t:.45s}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:400 17px/1.5 Sora,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+img{display:block;width:100%;height:100%;object-fit:cover}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wrap{max-width:1800px;margin:0 auto;padding:18px clamp(14px,3.1vw,60px) 28px}
+.mark{display:flex;justify-content:space-between;align-items:flex-end;color:var(--lb);font-size:clamp(44px,4.4vw,84px);line-height:.78;letter-spacing:-.02em}
+.mark.bot{justify-content:flex-end;padding-top:14px}
+.frame{border:3px solid var(--lb);margin-top:10px}
+.eb{font-weight:600;font-size:14px;letter-spacing:.11em;text-transform:uppercase;color:var(--lb);margin:0 0 12px;line-height:1.3;transition:color var(--t) var(--e)}
+.eb.k{color:var(--ink)}
+h1,h2,h3{font-weight:400;margin:0;letter-spacing:-.025em;line-height:1.05}
+.xl{font-size:clamp(52px,6.4vw,124px)}
+.lg{font-size:clamp(40px,3.6vw,68px)}
+.sm{font-size:clamp(26px,2.1vw,40px)}
+p{margin:0}
+.mut{color:var(--mut)}
+.lnk{color:var(--lb);font-weight:600;font-size:16px;transition:color var(--t) var(--e)}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1.5px solid var(--rule);font-size:16px}
+.list li.hl{color:var(--lb);font-weight:600}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 22px;font-weight:600;font-size:15px;background:var(--ye);border:0;cursor:pointer;transition:background-color .15s ease-out,color .15s ease-out}
+.btn:hover{background:var(--lb);color:#fff}
+.btn.pk{background:var(--pk)}
+.btn.pk:hover{background:var(--lb)}
+.gr{background:var(--gr)}.ye{background:var(--ye)}.pk{background:var(--pk)}.or{background:var(--or)}
+</style>
+</head>
+<body data-p="home">
+
+<!-- ===== grid system + hover focus (from Figma "Grid / *" Focus variants, Smart Animate 450ms ease-in-out) ===== -->
+<style>
+.row{display:flex;border-top:1.5px solid var(--lb);min-height:var(--h,auto);transition:min-height var(--t) var(--e)}
+.row>*{flex:1 1 0;border-left:1.5px solid var(--lb);padding:clamp(22px,2.4vw,44px) clamp(18px,2.2vw,40px);transition:flex-grow var(--t) var(--e),background-color var(--t) var(--e)}
+.row>*:first-child{border-left:0}
+.r21>*:first-child{flex-grow:2}
+.r12>*:last-child{flex-grow:2}
+.pad{padding:clamp(12px,1.3vw,24px)!important}
+.f{display:flex;flex-direction:column;gap:6px;cursor:pointer;outline-offset:-4px}
+.f .ph{margin-top:auto;align-self:flex-end;padding-top:28px;width:var(--pw,56%)}
+.f .ph>div{aspect-ratio:var(--ar,4/3);overflow:hidden}
+.more{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows var(--t) var(--e),opacity .3s ease-out}
+.more>div{overflow:hidden;display:flex;flex-direction:column;gap:8px}
+.more .sub{font-size:clamp(17px,1.15vw,20px);padding-top:8px}
+.more .meta{font-size:15px}
+.more .cta{font-weight:600;font-size:16px;padding-top:6px;align-self:flex-start}
+.tap{display:none;font-size:13px;color:var(--mut);margin-top:12px}
+@media not all{
+ .row:has(>.f:hover,>.f:focus-visible){min-height:calc(var(--h,0px) + var(--dh,clamp(90px,8.3vw,160px)))}
+ .row>.f:is(:hover,:focus-visible){flex-grow:1.43;background-color:var(--fc)}
+ .r21>.f:first-child:is(:hover,:focus-visible){flex-grow:2.43}
+ .r21>.f:last-child:is(:hover,:focus-visible){flex-grow:1.53}
+ .r12>.f:last-child:is(:hover,:focus-visible){flex-grow:2.43}
+ .r12>.f:first-child:is(:hover,:focus-visible){flex-grow:1.53}
+ .row.one>.f:is(:hover,:focus-visible){flex-grow:1}
+ .f:is(:hover,:focus-visible) .eb,.f:is(:hover,:focus-visible) .lnk,.f:is(:hover,:focus-visible) .more .cta{color:var(--ink)}
+ .f:is(:hover,:focus-visible) .more{grid-template-rows:1fr;opacity:1}
+ .f:is(:hover,:focus-visible) .list li{border-color:rgba(0,0,0,.25)}
+ .f:is(:hover,:focus-visible) .list li.hl{color:var(--ink)}
+}
+.page{display:none}
+.page.on{display:block;animation:fade .3s ease-out}
+.nojs #home,.nojs .page:target{display:block}
+.nojs main:has(.page:target) #home:not(:target){display:none}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+</style>
+
+<!-- ===== NAV ===== -->
+<style>
+.nav{display:flex;align-items:stretch;min-height:58px;font-size:17px;border-bottom:1.5px solid var(--lb)}
+.mnav{border-bottom:1.5px solid var(--lb)}
+.nav>a{display:flex;align-items:center;padding:0 clamp(12px,1.3vw,26px);border-right:1.5px solid var(--rule);transition:background-color .15s ease-out}
+.nav .sp{flex:1}
+.nav .tix{border:0;padding:8px}
+.nav .tix span{display:flex;align-items:center;height:100%;padding:0 26px;background:var(--ye);font-weight:600;font-size:15px;transition:background-color .15s ease-out,color .15s ease-out}
+.nav .tix:hover span{background:var(--lb);color:#fff}
+.nav [data-n=ex]:hover,body[data-p=exhibitions] .nav [data-n=ex]{background:var(--or)}
+body[data-p=collection-galleries] .nav [data-n=ex]{background:var(--pk)}
+.nav [data-n=cal]:hover,body[data-p=calendar] .nav [data-n=cal]{background:var(--gr)}
+.nav [data-n=vis]:hover,body[data-p=visit] .nav [data-n=vis]{background:var(--ye)}
+.nav [data-n=col]:hover,.nav [data-n=lea]:hover{background:var(--pk)}
+.nav [data-n=sup]:hover{background:var(--or)}
+.nav [data-n=mem]:hover{background:var(--gr)}
+body[data-p=exhibitions] .nav [data-n=ex],body[data-p=collection-galleries] .nav [data-n=ex],body[data-p=calendar] .nav [data-n=cal],body[data-p=visit] .nav [data-n=vis]{font-weight:600}
+.mnav{display:none}
+@media all{
+ .nav{display:none}
+ .mnav{display:grid;grid-template-columns:auto 1fr auto;min-height:56px;font-size:16px;font-weight:600}
+ .mnav>*{display:flex;align-items:center;justify-content:center;padding:0 16px;border-left:1.5px solid var(--rule)}
+ .mnav>*:first-child{border-left:0}
+ .mnav button{background:none;border:0;gap:10px;cursor:pointer;min-height:56px}
+ .mnav .cur{font-size:15px}
+ .mnav .tix{background:var(--ye);padding:0 22px}
+}
+</style>
+<div class="wrap">
+ <div class="mark"><a href="#home" aria-label="MCASD home">M</a><a href="#home" aria-hidden="true" tabindex="-1">CA</a></div>
+ <div class="frame">
+  <nav class="nav" aria-label="Main">
+   <a data-n="ex" href="#exhibitions">Exhibitions</a><a data-n="cal" href="#calendar">Calendar</a><a data-n="vis" href="#visit">Visit</a><a data-n="col" href="#collection-galleries">Collection</a><a data-n="lea" href="#calendar">Learn</a><a data-n="sup" href="#visit">Support</a>
+   <span class="sp"></span><a data-n="mem" href="#visit" style="border-right:1.5px solid var(--rule)">Membership</a><a class="tix" href="#visit"><span>Tickets</span></a>
+  </nav>
+  <div class="mnav">
+   <button id="openMenu" aria-expanded="false" aria-controls="menu"><svg width="20" height="14" viewBox="0 0 20 14" aria-hidden="true"><path d="M0 1h20M0 7h20M0 13h20" stroke="#000" stroke-width="2"/></svg>Menu</button>
+   <a class="cur" id="cur" href="#home"></a>
+   <a class="tix" href="#visit">Tickets</a>
+  </div>
+
+<main>
+<!-- ================= HOME ================= -->
+<style>
+#home .hero{--h:clamp(560px,41vw,800px)}
+#home .cards3{--h:clamp(400px,29vw,560px)}
+#home .blocks{--h:clamp(220px,13.5vw,260px);--dh:clamp(40px,3.1vw,60px)}
+.open{font-size:clamp(30px,2.3vw,44px);letter-spacing:-.025em;line-height:1.05;margin-bottom:14px}
+</style>
+<section class="page" id="home" aria-label="Home">
+ <div class="row r21 hero" style="border-top:0">
+  <article class="f card" tabindex="0" data-go="#collection-galleries" style="--fc:var(--or);--pw:60%;--ar:717/400">
+   <p class="eb">Now on view · Ongoing</p><h1 class="lg" style="font-size:clamp(44px,4.6vw,88px)">Collection Galleries</h1>
+   <div class="more"><div><p class="sub" style="max-width:52ch">A collection of over 5,700 works traces the evolution of contemporary art, connecting artistic movements, cultural perspectives, and creative voices across generations.</p><a class="cta" href="#collection-galleries">View the collection →</a></div></div>
+   <div class="ph"><div><img src="img/gallery.jpg" alt="White gallery with a large open-cube sculpture and paintings"></div></div><p class="tap">Tap for details +</p>
+  </article>
+  <article class="f" tabindex="0" data-go="#visit" style="--fc:var(--ye);--pw:100%;--ar:501/336">
+   <p class="eb">Visit today</p><p class="open" data-today-big>Open<br>11 AM – 7 PM</p><p>700 Prospect St, La Jolla</p>
+   <div class="more"><div><a class="cta" href="#visit">Plan your visit →</a></div></div>
+   <div class="ph"><div><img src="img/terrace.jpg" alt="MCASD ocean terrace pavilion under palm trees"></div></div>
+  </article>
+ </div>
+ <div class="row cards3">
+  <article class="f card" tabindex="0" data-go="#exhibitions" style="--fc:var(--or)"><p class="eb">Closing Nov 8</p><h3 class="sm">Hometown Heroes</h3><div class="more"><div><p class="sub">The Dean Collection Presents</p><p class="meta">April 18 – November 8</p><a class="cta" href="#exhibitions">View →</a></div></div><div class="ph"><div><img src="img/hometown.jpg" alt="Two figures in a sunlit gallery with green floor"></div></div><p class="tap">Tap for details +</p></article>
+  <article class="f card" tabindex="0" data-go="#exhibitions" style="--fc:var(--or)"><p class="eb">On view</p><h3 class="sm">Visiones Nocturnas</h3><div class="more"><div><p class="sub">Queer Nightlife in Contemporary Art</p><p class="meta">September 19, 2026 – January 17, 2027</p><a class="cta" href="#exhibitions">View →</a></div></div><div class="ph"><div><img src="img/disco.jpg" alt="Mirror ball installation under blue light"></div></div><p class="tap">Tap for details +</p></article>
+  <article class="f card" tabindex="0" data-go="#exhibitions" style="--fc:var(--or)"><p class="eb">Closing Nov 8</p><h3 class="sm">Prospect 2026</h3><div class="more"><div><p class="sub">New works for the collection</p><p class="meta">June 11 to November 8</p><a class="cta" href="#exhibitions">View →</a></div></div><div class="ph"><div><img src="img/prospect.jpg" alt="Crowd at an exhibition opening"></div></div><p class="tap">Tap for details +</p></article>
+ </div>
+ <div class="row blocks">
+  <article class="f gr" tabindex="0" data-go="#calendar" style="--fc:var(--gr)"><p class="eb k">Free Third Thursday</p><h2 style="font-size:clamp(44px,3.4vw,64px)">Nov 19</h2><p>Free admission all day, 11 AM – 7 PM.</p><div class="more"><div><a class="cta" href="#calendar">See the calendar →</a></div></div></article>
+  <article class="f ye" tabindex="0" data-go="#visit" style="--fc:var(--ye)"><p class="eb k">Plan your visit</p><h2 class="sm">Tickets &amp; hours →</h2></article>
+  <article class="f pk" tabindex="0" data-go="#visit" style="--fc:var(--pk)"><p class="eb k">Join</p><h2 class="sm">Become a member →</h2></article>
+ </div>
+</section>
+
+<!-- ================= EXHIBITIONS ================= -->
+<style>
+.ehead{--h:clamp(280px,17vw,320px)}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.chip{min-height:40px;padding:0 18px;border:1.5px solid var(--lb);background:#fff;color:var(--lb);font-weight:600;font-size:15px;cursor:pointer;transition:background-color .15s ease-out,color .15s ease-out}
+.chip:hover{background:var(--lb);color:#fff}
+.chip[aria-pressed=true]{background:var(--or);border-color:var(--or);color:#000}
+#exhibitions .feat{--h:clamp(520px,40vw,780px)}
+#exhibitions .ex3{--h:clamp(440px,31vw,600px)}
+</style>
+<section class="page" id="exhibitions" aria-label="Exhibitions">
+ <div class="row r21 ehead" style="border-top:0">
+  <div><p class="eb">MCASD La Jolla</p><h1 class="xl">Exhibitions</h1></div>
+  <div><p>Curated from within the Collection and from around the globe.</p>
+   <div class="chips" role="group" aria-label="Filter exhibitions"><button class="chip" data-f="on" aria-pressed="true">On View</button><button class="chip" data-f="soon" aria-pressed="false">Coming Soon</button><button class="chip" data-f="past" aria-pressed="false">Past</button></div></div>
+ </div>
+ <div class="ex" data-s="on">
+  <div class="row r21 feat">
+   <article class="f card" tabindex="0" data-go="#collection-galleries" style="--fc:var(--or);--pw:62%;--ar:741/410"><p class="eb">Ongoing · Featured</p><h2 class="lg">Collection Galleries</h2><div class="more"><div><p class="sub">A collection of 5,700+ works traces contemporary art across generations.</p><p class="meta">Ongoing · MCASD La Jolla, Galleries 1–4</p><a class="cta" href="#collection-galleries">View the collection →</a></div></div><div class="ph"><div><img src="img/niki.jpg" alt="Colourful Niki de Saint Phalle sculpture in a gallery with ocean windows"></div></div><p class="tap">Tap for details +</p></article>
+   <article class="f card" tabindex="0" data-go="#collection-galleries" style="--fc:var(--or);--ar:334/350"><p class="eb">On view</p><h3 class="sm">Visiones Nocturnas</h3><div class="more"><div><p class="sub">Queer Nightlife in Contemporary Art</p><p class="meta">September 19, 2026 – January 17, 2027</p><a class="cta" href="#collection-galleries">View →</a></div></div><div class="ph"><div><img src="img/disco.jpg" alt="Mirror ball installation under blue light"></div></div><p class="tap">Tap for details +</p></article>
+  </div>
+  <div class="row ex3">
+   <article class="f card" tabindex="0" data-go="#collection-galleries" style="--fc:var(--or)"><p class="eb">Collection</p><h3 class="sm">Hometown Heroes</h3><div class="more"><div><p class="sub">The Dean Collection Presents</p><p class="meta">April 18 – November 8</p><a class="cta" href="#collection-galleries">View →</a></div></div><div class="ph"><div><img src="img/hometown.jpg" alt="Two figures in a sunlit gallery"></div></div><p class="tap">Tap for details +</p></article>
+   <article class="f card" tabindex="0" data-go="#collection-galleries" style="--fc:var(--or)"><p class="eb">Exhibition</p><h3 class="sm">Prospect 2026</h3><div class="more"><div><p class="sub">New works for the collection</p><p class="meta">June 11 to November 8</p><a class="cta" href="#collection-galleries">View →</a></div></div><div class="ph"><div><img src="img/prospect.jpg" alt="Crowd at an exhibition opening"></div></div><p class="tap">Tap for details +</p></article>
+   <article class="f card" tabindex="0" data-go="#collection-galleries" style="--fc:var(--or)"><p class="eb">Installation</p><h3 class="sm">Ring in Spring with Art</h3><div class="more"><div><p class="meta">Through December 13, 2026</p><a class="cta" href="#collection-galleries">View →</a></div></div><div class="ph"><div><img src="img/ring.jpg" alt="Silhouetted figure sculpture at dusk"></div></div><p class="tap">Tap for details +</p></article>
+  </div>
+  <div class="row ex3">
+   <article class="f card" tabindex="0" data-go="#collection-galleries" style="--fc:var(--or);--ar:299/224"><p class="eb">Collection</p><h3 class="sm">Bringing “Giants” to MCASD</h3><div class="more"><div><p class="sub">Stories Behind the Art</p><p class="meta">Through August 9, 2026</p><a class="cta" href="#collection-galleries">View →</a></div></div><div class="ph"><div><img src="img/giants.jpg" alt="Pink poster reading the Giants of San Diego"></div></div><p class="tap">Tap for details +</p></article>
+   <article class="f card" tabindex="0" data-go="#collection-galleries" style="--fc:var(--or);--ar:299/224"><p class="eb">Collection</p><h3 class="sm">A Valentine from MCASD</h3><div class="more"><div><p class="meta">Through January 31, 2027</p><a class="cta" href="#collection-galleries">View →</a></div></div><div class="ph"><div><img src="img/valentine.jpg" alt="Visitor walking past a large red painting"></div></div><p class="tap">Tap for details +</p></article>
+   <article class="f card" tabindex="0" data-go="#exhibitions" style="--fc:var(--or)"><p class="eb">Coming soon · Feb 20, 2027</p><h3 class="sm">Raul Guerrero &amp; Swoon</h3><ul class="list" style="margin-top:18px"><li>Raul Guerrero: the dream had no end</li><li>Swoon: What We Carry</li></ul><div class="more"><div><p class="sub">Both open February 20 and run through August 8, 2027.</p><a class="cta" href="#exhibitions">Learn more →</a></div></div><p class="tap">Tap for details +</p></article>
+  </div>
+ </div>
+ <div class="ex" data-s="soon" hidden>
+  <div class="row r21 feat">
+   <article class="f" tabindex="0" style="--fc:var(--or)"><p class="eb">Coming soon · Feb 20, 2027</p><h2 class="lg">Raul Guerrero &amp; Swoon</h2><ul class="list" style="margin-top:22px;max-width:640px"><li>Raul Guerrero: the dream had no end</li><li>Swoon: What We Carry</li></ul><div class="more"><div><p class="sub">Both open February 20 and run through August 8, 2027.</p></div></div></article>
+   <article class="f" tabindex="0" data-go="#visit" style="--fc:var(--or)"><p class="eb">Members preview</p><h3 class="sm">Feb 19, 2027</h3><p class="mut" style="margin-top:12px">Members see both exhibitions a day early.</p><div class="more"><div><a class="cta" href="#visit">Become a member →</a></div></div></article>
+  </div>
+ </div>
+ <div class="ex" data-s="past" hidden>
+  <div class="row ex3">
+   <article class="f" tabindex="0" style="--fc:var(--or)"><p class="eb">Closed Nov 8, 2026</p><h3 class="sm">Hometown Heroes</h3><div class="ph"><div><img src="img/hometown.jpg" alt=""></div></div></article>
+   <article class="f" tabindex="0" style="--fc:var(--or)"><p class="eb">Closed Nov 8, 2026</p><h3 class="sm">Prospect 2026</h3><div class="ph"><div><img src="img/prospect.jpg" alt=""></div></div></article>
+   <article class="f" tabindex="0" style="--fc:var(--or);--ar:299/224"><p class="eb">Closed Aug 9, 2026</p><h3 class="sm">Bringing “Giants” to MCASD</h3><div class="ph"><div><img src="img/giants.jpg" alt=""></div></div></article>
+  </div>
+ </div>
+</section>
+
+<!-- ================= EXHIBITION DETAIL ================= -->
+<style>
+#collection-galleries .f{--fc:var(--pk)}
+.dhead{--h:clamp(300px,22vw,440px)}
+.dhead .s{font-size:clamp(18px,1.3vw,24px);margin-top:22px}
+.big{font-size:clamp(20px,1.6vw,30px);line-height:1.35;letter-spacing:-.01em}
+#collection-galleries .also{--h:clamp(300px,20vw,400px)}
+</style>
+<section class="page" id="collection-galleries" aria-label="Collection Galleries">
+ <div class="row dhead" style="border-top:0"><div><p class="eb"><a href="#exhibitions">Exhibitions</a> / Ongoing · MCASD La Jolla</p><h1 class="xl">Collection Galleries</h1><p class="s">Art, memory, and the Pacific</p></div></div>
+ <div class="row one"><article class="f pad" tabindex="0"><div style="aspect-ratio:1744/812;overflow:hidden"><img src="img/pumpkin.jpg" alt="Yayoi Kusama, Dreaming Pumpkin, 2012, in a glass gallery"></div><p class="mut" style="font-size:14px;margin-top:10px">Yayoi Kusama, “Dreaming Pumpkin,” 2012. Photography: studio MAHA</p></article></div>
+ <div class="row r12">
+  <article class="f" tabindex="0" data-go="#visit"><p class="eb">Details</p><ul class="list"><li><span>Dates</span><span>Ongoing</span></li><li><span>Location</span><span>MCASD La Jolla</span></li><li><span>Collection</span><span>5,700+ works</span></li><li><span>Admission</span><span>Included</span></li></ul>
+   <div class="more"><div><p class="meta" style="padding-top:12px">Free for everyone on Second Sundays and Third Thursdays.</p></div></div><a class="btn pk" style="margin-top:20px;align-self:flex-start" href="#visit">Get Tickets</a></article>
+  <article class="f" tabindex="0"><p class="eb">Overview</p><p class="big">Collection Galleries brings together more than 5,700 works made since 1950 — painting, sculpture, works on paper, photography, video, and installation — in light-filled rooms that open onto the Pacific.</p>
+   <div class="more"><div><p class="sub" style="max-width:62ch">The collection continues outdoors in the seaside Edwards Sculpture Garden, and inside, Robert Irwin’s 1° 2° 3° 4° cuts three squares into the windows that face the ocean.</p></div></div></article>
+ </div>
+ <div class="row">
+  <article class="f pad" tabindex="0"><div style="aspect-ratio:848/652;overflow:hidden"><img src="img/interior.jpg" alt="Double-height white gallery with a high window"></div></article>
+  <article class="f" tabindex="0"><p class="eb">Collection strengths</p><ul class="list" style="font-size:18px"><li>01&nbsp;&nbsp;Abstraction in the Americas &amp; Europe</li><li>02&nbsp;&nbsp;Minimalism and Light and Space</li><li>03&nbsp;&nbsp;Pop, Border art &amp; Latin American art</li><li>04&nbsp;&nbsp;Artists of Tijuana &amp; Baja California</li></ul>
+   <div class="more"><div><p class="sub" style="max-width:56ch">Since the 1980s the museum has given sustained attention to artists from Tijuana and Baja California, reflecting the region’s close exchange with Mexico.</p></div></div></article>
+ </div>
+ <div class="row">
+  <article class="f pad" tabindex="0"><div style="aspect-ratio:1/1;overflow:hidden"><img src="img/rainbow.jpg" alt="Gallery with a rainbow fan painting and striped canvas"></div></article>
+  <div class="pk"><p class="eb k">The collection</p><p class="sm" style="letter-spacing:-.02em;line-height:1.1">5,700+ works made after 1950, shown at the edge of the Pacific.</p><p style="margin-top:14px;font-size:15px">— The MCASD Collection</p></div>
+  <article class="f pad" tabindex="0"><div style="aspect-ratio:1/1;overflow:hidden"><img src="img/windows.jpg" alt="Robert Irwin's squares cut into windows facing the ocean"></div></article>
+ </div>
+ <div class="row also">
+  <article class="f" tabindex="0" data-go="#exhibitions" style="--ar:299/176"><p class="eb">Also on view</p><h3 class="sm">Visiones Nocturnas</h3><p style="font-size:15px">Queer Nightlife in Contemporary Art</p><p class="mut" style="font-size:13px">Sep 19, 2026 – Jan 17, 2027</p><div class="more"><div><a class="cta" href="#exhibitions">View →</a></div></div><div class="ph"><div><img src="img/disco.jpg" alt=""></div></div></article>
+  <article class="f" tabindex="0" data-go="#exhibitions" style="--ar:299/176"><p class="eb">Installation</p><h3 class="sm">Ring in Spring with Art</h3><p class="mut" style="font-size:13px">Through December 13, 2026</p><div class="more"><div><a class="cta" href="#exhibitions">View →</a></div></div><div class="ph"><div><img src="img/ring.jpg" alt=""></div></div></article>
+  <article class="f" tabindex="0" data-go="#exhibitions" style="--ar:299/176"><p class="eb">Collection</p><h3 class="sm">Bringing “Giants” to MCASD</h3><p style="font-size:15px">Stories Behind the Art</p><p class="mut" style="font-size:13px">Through August 9, 2026</p><div class="more"><div><a class="cta" href="#exhibitions">View →</a></div></div><div class="ph"><div><img src="img/giants.jpg" alt=""></div></div></article>
+ </div>
+</section>
+
+<!-- ================= VISIT ================= -->
+<style>
+#visit .f{--fc:var(--ye)}
+.badge{display:inline-block;background:var(--ye);font-weight:600;font-size:13px;letter-spacing:.06em;text-transform:uppercase;padding:6px 12px;margin-bottom:22px;align-self:flex-start}
+.vhead{--h:clamp(420px,29vw,560px)}
+.vhead .intro{font-size:clamp(17px,1.15vw,21px);margin:28px 0 24px;max-width:46ch}
+.hours li{font-size:clamp(16px,1.1vw,20px)}
+#visit .tri{--h:clamp(380px,32vw,620px)}
+.mapc a{display:block;position:relative;aspect-ratio:1144/592;overflow:hidden}
+.mapc .tag{position:absolute;left:16px;bottom:16px;background:#fff;padding:10px 14px;font-size:14px}
+#visit .duo{--h:clamp(380px,26vw,520px)}
+#visit .quad{--h:clamp(300px,25vw,500px)}
+#visit .quad>*{font-size:15px}
+.ask .q{font-size:clamp(28px,2.6vw,52px);letter-spacing:-.02em;line-height:1.15;margin:4px 0 18px}
+</style>
+<section class="page" id="visit" aria-label="Visit">
+ <div class="row vhead" style="border-top:0">
+  <div style="display:flex;flex-direction:column"><span class="badge" data-today-badge>Open today · 11 AM – 7 PM</span><p class="eb">MCASD La Jolla</p><h1 class="xl">Visit</h1><p class="intro">MCASD La Jolla sits on the bluff above the Pacific, a short walk from La Jolla Cove.</p><button class="btn" data-proto="Ticketing isn’t connected in this prototype." style="align-self:flex-start">Buy Tickets</button></div>
+  <article class="f" tabindex="0"><p class="eb">Hours</p><ul class="list hours" id="hours"></ul><div class="more"><div><p class="sub">Closed on major holidays, including Thanksgiving, Christmas, and New Year’s Day.</p></div></div></article>
+ </div>
+ <div class="row one"><article class="f pad" tabindex="0"><div style="aspect-ratio:1744/672;overflow:hidden"><img src="img/family.jpg" alt="A family holding hands in front of a large red, green and blue painting"></div></article></div>
+ <div class="row tri">
+  <article class="f" tabindex="0"><p class="eb">Admission</p><ul class="list"><li><span>General</span><span>$25</span></li><li><span>SD County &amp; Tijuana</span><span>$20</span></li><li><span>Students, educators, 55+</span><span>$15</span></li><li class="hl"><span>Members</span><span>Free</span></li><li class="hl"><span>25 &amp; under</span><span>Free</span></li></ul><div class="more"><div><p class="sub">Tickets are non-refundable but can be rescheduled.</p></div></div></article>
+  <article class="f ye" tabindex="0" data-go="#calendar"><p class="eb k">Free days</p><h2 style="font-size:clamp(30px,2.6vw,52px);margin:4px 0 18px">Second Sunday.<br>Third Thursday.</h2><p style="font-size:16px">Free admission for everyone, every month.<br>Next: Sun, Nov 8 · Thu, Nov 19</p><div class="more"><div><a class="cta" href="#calendar">See the calendar →</a></div></div></article>
+  <article class="f" tabindex="0"><p class="eb">Always free for</p><ul class="list"><li>Visitors 25 &amp; under</li><li>SNAP/EBT cardholders</li><li>Visitors with disabilities</li><li>Military members</li></ul><div class="more"><div><p class="sub">Bank of America cardholders: free the first full weekend of each month.</p></div></div></article>
+ </div>
+ <div class="row r21">
+  <article class="f pad mapc" tabindex="0"><a href="https://www.google.com/maps/search/?api=1&query=700+Prospect+St+La+Jolla+CA+92037"><img src="img/map.jpg" alt="Map of La Jolla showing MCASD at 700 Prospect Street"><span class="tag"><span class="eb" style="font-size:12px;display:block;margin:0 0 2px">Open in Google Maps ↗</span>700 Prospect St, La Jolla, CA 92037</span></a></article>
+  <article class="f" tabindex="0"><p class="eb">Getting here</p><ul class="list"><li><span>Street parking</span><span>Free 2 hrs</span></li><li><span>Valet</span><span>$10 / $15</span></li><li><span>Garage</span><span>Cuvier St</span></li></ul><div class="more"><div><p class="sub">Walk up Cuvier St toward Prospect St to the front doors. ADA visitors are escorted to the lobby.</p></div></div><a class="btn" style="margin-top:22px;align-self:flex-start" href="https://www.google.com/maps/dir/?api=1&destination=700+Prospect+St+La+Jolla+CA+92037">Get Directions</a></article>
+ </div>
+ <div class="row duo">
+  <article class="f" tabindex="0" style="--pw:46%;--ar:412/229"><p class="eb">The Shop @ MCASD</p><h2 class="sm">Take the museum home</h2><p style="font-size:16px">Books, prints, and design objects, in store and online. Members save an additional 10%.</p><div class="more"><div><a class="cta" href="#visit" data-proto="The online shop isn’t connected in this prototype.">Shop online →</a></div></div><div class="ph"><div><img src="img/shop.jpg" alt="Shoppers browsing clothing racks in the museum shop"></div></div></article>
+  <article class="f" tabindex="0" style="--pw:46%;--ar:412/229"><p class="eb">The Kitchen @ MCASD</p><h2 class="sm">Lunch with an ocean view</h2><p style="font-size:16px">Ocean-view dining with a Mediterranean-inspired menu, steps from the galleries.</p><div class="more"><div><a class="cta" href="#visit" data-proto="The menu isn’t connected in this prototype.">See the menu →</a></div></div><div class="ph"><div><img src="img/kitchen.jpg" alt="Spritz and plates on a terrace table overlooking the sea"></div></div></article>
+ </div>
+ <div class="row quad">
+  <article class="f" tabindex="0"><p class="eb">Accessibility</p><p>Entrances and most restrooms are wheelchair accessible. Wheelchairs at the front desk; benches throughout; stools on request.</p></article>
+  <article class="f" tabindex="0"><p class="eb">Service animals</p><p>Service dogs are welcome in public areas. Pets, comfort animals, and emotional support animals are not permitted.</p></article>
+  <article class="f" tabindex="0"><p class="eb">Lockers</p><p>Free self-service lockers. No coat or bag check; larger bags go in a locker.</p></article>
+  <article class="f" tabindex="0"><p class="eb">Also here</p><ul class="list"><li>Calm Room</li><li>Public Wi-Fi</li><li>Stroller parking</li><li>Free Digital Guide</li></ul></article>
+ </div>
+ <div class="row r21 ask" style="--h:clamp(320px,20vw,420px)">
+  <div><p class="eb">Questions</p><p class="q">858-454-3541 · info@mcasd.org</p><p>We’re happy to help you plan your visit.</p></div>
+  <article class="f pad" tabindex="0"><div style="aspect-ratio:549/372;overflow:hidden"><img src="img/palms.jpg" alt="Palms and the Pacific framed by a window"></div></article>
+ </div>
+</section>
+
+<!-- ================= CALENDAR ================= -->
+<style>
+.chead{--h:clamp(300px,20vw,400px)}
+.months{display:flex;align-items:center;gap:14px;font-size:clamp(26px,2vw,38px);letter-spacing:-.02em;margin:8px 0 22px}
+.months button{background:none;border:0;font-size:inherit;cursor:pointer;min-width:44px;min-height:44px}
+.months b{font-weight:400}.months .dim{color:#b7bcbd}
+.tagc{display:flex;flex-wrap:wrap;gap:10px}
+.tagc .chip[aria-pressed=true]{background:var(--gr);border-color:var(--gr)}
+.evr{--h:clamp(200px,12.5vw,240px);--dh:clamp(110px,8.8vw,170px)}
+.evr .f{--fc:var(--gr);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr) minmax(0,1fr);gap:0 24px;padding-block:clamp(20px,1.6vw,28px)}
+.evr .when h3{font-size:clamp(34px,2.6vw,52px)}
+.evr .what h3{font-size:clamp(22px,1.75vw,34px);margin:8px 0 8px;letter-spacing:-.015em}
+.evr .t{color:var(--lb);font-weight:600;font-size:15px;transition:color var(--t) var(--e)}
+.evr .f:is(:hover,:focus-visible) .t{color:var(--ink)}
+.evr .pic{aspect-ratio:323/192;overflow:hidden;align-self:start}
+.ds,.mmonth{display:none}
+.empty{display:none;padding:44px 40px;border-top:1.5px solid var(--lb)}
+</style>
+<section class="page" id="calendar" aria-label="Calendar">
+ <div class="row chead" style="border-top:0">
+  <div><p class="eb">What’s on · MCASD La Jolla</p><h1 class="xl">Calendar</h1></div>
+  <div><p class="mmonth"><button aria-label="Previous month">‹</button><span>November 2026</span><button aria-label="Next month">›</button></p><p class="eb dmonth">November 2026</p><div class="months"><button aria-label="Previous month">‹</button><b class="dim">Oct</b>·<b>Nov</b>·<b class="dim">Dec</b><button aria-label="Next month">›</button></div>
+   <div class="tagc" role="group" aria-label="Filter events"><button class="chip" data-t="all" aria-pressed="true">All</button><button class="chip" data-t="free" aria-pressed="false">Free</button><button class="chip" data-t="family" aria-pressed="false">Family</button><button class="chip" data-t="food" aria-pressed="false">Food</button><button class="chip" data-t="tour" aria-pressed="false">Tour</button><button class="chip" data-t="music" aria-pressed="false">Music</button></div></div>
+ </div>
+ <div id="events"></div>
+ <div class="empty" id="noev">No events in this category this month.</div>
+</section>
+</main>
+
+<!-- ================= FOOTER ================= -->
+<style>
+.foot{--h:clamp(300px,17vw,330px)}
+.foot>*{font-size:16px}
+.news{display:flex;margin:18px 0 16px}
+.news input{flex:1;min-height:44px;border:1.5px solid var(--lb);padding:0 14px;font-size:16px;background:#fff}
+.news button{border:0;padding:0 22px;font-weight:600;font-size:15px;cursor:pointer;background:var(--gr);transition:background-color .15s ease-out,color .15s ease-out}
+.news button:hover{background:var(--lb);color:#fff}
+body[data-p=exhibitions] .news button{background:var(--or)}
+body[data-p=visit] .news button{background:var(--ye)}
+body[data-p=collection-galleries] .news button{background:var(--pk)}
+body .news button:hover{background:var(--lb)}
+.ph2,.mcpy{display:none}
+.flinks{display:flex;flex-wrap:wrap;gap:6px 22px;font-weight:600;font-size:14px}
+.flinks a:hover{color:var(--lb)}
+</style>
+<footer class="row foot">
+ <div><p class="eb">MCASD La Jolla</p><p>700 Prospect Street<br>La Jolla, CA 92037</p><p style="margin-top:18px" class="ph1">858-454-3541<br>info@mcasd.org</p><p class="mut ph2" style="margin-top:14px;font-size:15px">858-454-3541 · info@mcasd.org</p><p class="mut cpy" style="font-size:13px;margin-top:26px">© 2026 Museum of Contemporary Art San Diego</p></div>
+ <div><p class="eb">Hours</p><p>Mon – Wed&nbsp;&nbsp;Closed<br>Thu – Sat&nbsp;&nbsp;11 AM – 7 PM<br>Sun&nbsp;&nbsp;11 AM – 5 PM</p><p class="lnk" style="margin-top:18px">Free every second Sunday<br class="dbr"> and third Thursday</p></div>
+ <div><p class="eb">A window, both ways</p><p style="font-size:clamp(26px,1.8vw,34px);letter-spacing:-.02em;line-height:1.1">Look out. Look in.</p><p class="mut" style="font-size:15px;margin-top:12px">The museum looks out to the Pacific; you look in at the art of our time. Exhibitions, events, and free days, once a month.</p>
+  <form class="news" id="news"><label for="em" style="position:absolute;left:-9999px">Email address</label><input id="em" type="email" placeholder="Email address" required><button>Subscribe</button></form>
+  <div class="flinks"><a href="#exhibitions">Exhibitions</a><a href="#calendar">Calendar</a><a href="#visit">Visit</a><a href="#visit">Membership</a></div></div>
+ </footer>
+ </div>
+ <div class="mark bot"><small class="mcpy">© 2026 MCASD</small><span aria-hidden="true">SD</span></div>
+</div>
+
+<!-- ================= MOBILE MENU (overlay, Move In 300ms + accordion Smart Animate 400ms) ================= -->
+<style>
+.menu{position:fixed;inset:0;height:100dvh;z-index:20;background:#fff;background-attachment:local;overscroll-behavior:contain;padding:14px 14px 18px;display:flex;flex-direction:column;overflow:auto;transform:translateX(100%);visibility:hidden;transition:transform .3s ease-out,visibility 0s .3s}
+.menu.open{transform:none;visibility:visible;transition:transform .3s ease-out}
+.menu .mf{border:3px solid var(--lb);display:flex;flex-direction:column;flex:1 0 auto;margin-top:8px;background:#fff}
+.menu .mi{display:flex;flex-direction:column;flex:1 0 auto}
+.menu.foc .mi:not(.op){flex:0 0 auto}
+.menu .mh{display:flex;justify-content:space-between;align-items:center;min-height:52px;padding:0 0 0 20px;font-weight:600;font-size:13px;letter-spacing:.12em;text-transform:uppercase}
+.menu .mh button{border:0;border-left:1.5px solid var(--rule);background:none;height:52px;padding:0 18px;font-weight:600;font-size:15px;cursor:pointer;letter-spacing:0;text-transform:none}
+.mi{border-top:1.5px solid rgba(0,0,0,.18)}
+.mi>button{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;background:none;text-align:left;padding:0 22px;flex:1 0 auto;min-height:clamp(56px,9vh,88px);font-size:clamp(24px,6.6vw,30px);cursor:pointer;transition:min-height .4s var(--e),font-size .4s var(--e)}
+.mi>button::after{content:"→";font-size:20px}
+.mi.op>button::after{content:"–"}
+.menu.foc .mi:not(.op)>button{min-height:44px;font-size:15px}
+.menu.foc .mi.op>button{font-weight:600}
+.mb{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s var(--e)}
+.mi.op .mb{grid-template-rows:1fr}
+.mb>div{overflow:hidden;padding:0 22px}
+.mb .in{padding-bottom:18px;display:flex;flex-direction:column;gap:12px;font-size:15px}
+.mb .it{display:grid;grid-template-columns:56px 1fr;gap:12px;align-items:center;font-weight:600}
+.mb .it img{height:40px}
+.mb .it small,.mb .s2{display:block;font-weight:400;font-size:13px;opacity:.75}
+.mb .ev{display:grid;grid-template-columns:72px 1fr;gap:10px;font-weight:600}
+.mb .ev span:first-child{font-weight:400;font-size:13px}
+.mb .go{display:flex;justify-content:space-between;align-items:center;background:#000;color:#fff;min-height:46px;padding:0 16px;font-weight:600;font-size:14px;margin-top:6px}
+.mb .tags{display:flex;gap:6px;flex-wrap:wrap}.mb .tags span{border:1.5px solid #000;padding:2px 8px;font-size:12px}
+.mb .bul{margin:0;padding-left:18px}
+.menu .mfoot{margin-top:auto;padding:18px 22px;border-top:1.5px solid var(--lb);font-size:15px}
+.menu.foc .mfoot{display:none}
+</style>
+<div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Menu">
+ <div class="mark"><a href="#home" style="font-size:44px">M</a><span style="font-size:44px">CA</span></div>
+ <div class="mf">
+  <div class="mh">Menu<button id="closeMenu">Close ✕</button></div>
+  <div class="mi or"><button aria-expanded="false">Exhibitions</button><div class="mb"><div><div class="in">
+   <a class="it" href="#collection-galleries"><img src="img/gallery.jpg" alt=""><span>Collection Galleries<small>Ongoing</small></span></a>
+   <a class="it" href="#exhibitions"><img src="img/disco.jpg" alt=""><span>Visiones Nocturnas<small>Through Jan 17</small></span></a>
+   <a class="it" href="#exhibitions"><img src="img/hometown.jpg" alt=""><span>Hometown Heroes<small>Closing Nov 8</small></span></a>
+   <a class="go" href="#exhibitions">All exhibitions <span>→</span></a></div></div></div></div>
+  <div class="mi gr"><button aria-expanded="false">Calendar</button><div class="mb"><div><div class="in">
+   <a class="ev" href="#calendar"><span>Oct 30</span><span>Jazz Night at MCASD<small class="s2">6 – 9 PM</small></span></a>
+   <a class="ev" href="#calendar"><span>Nov 5</span><span>Chef’s Dinner<small class="s2">7 PM</small></span></a>
+   <a class="ev" href="#calendar"><span>Nov 12–15</span><span>Bridging Barrios<small class="s2">All day</small></span></a>
+   <a class="ev" href="#calendar"><span>Nov 19</span><span>Free Third Thursday<small class="s2">5 – 8 PM</small></span></a>
+   <a class="go" href="#calendar">Full calendar <span>→</span></a></div></div></div></div>
+  <div class="mi ye"><button aria-expanded="false">Visit</button><div class="mb"><div><div class="in">
+   <span class="eb k" style="margin:0" data-today-eb>Open today</span><span style="font-size:30px;letter-spacing:-.02em;line-height:1" data-today-hrs>11 AM – 7 PM</span>
+   <span style="font-weight:600">700 Prospect Street<small class="s2">La Jolla, CA 92037 · <a href="https://www.google.com/maps/dir/?api=1&destination=700+Prospect+St+La+Jolla+CA+92037" style="text-decoration:underline">Directions</a></small></span>
+   <span style="font-weight:600">$25 general admission<small class="s2">Free for 25 &amp; under, members, every 2nd Sunday</small></span>
+   <a class="go" href="#visit">Plan your visit · Tickets <span>→</span></a></div></div></div></div>
+  <div class="mi pk"><button aria-expanded="false">Collection</button><div class="mb"><div><div class="in">
+   <div style="aspect-ratio:16/7;overflow:hidden"><img src="img/gallery.jpg" alt=""></div><span style="font-weight:600">5,700+ works made after 1950</span>
+   <div class="tags"><span>Light and Space</span><span>Pop</span><span>Border art</span></div>
+   <a class="go" href="#collection-galleries">Explore the collection <span>→</span></a></div></div></div></div>
+  <div class="mi pk"><button aria-expanded="false">Learn</button><div class="mb"><div><div class="in">
+   <div style="aspect-ratio:16/7;overflow:hidden"><img src="img/ev6.jpg" alt=""></div>
+   <span style="font-weight:600">Public tours<small class="s2">Free with admission</small></span><span style="font-weight:600">Family programs &amp; talks<small class="s2">For every age</small></span>
+   <a class="go" href="#calendar">See all programs <span>→</span></a></div></div></div></div>
+  <div class="mi or"><button aria-expanded="false">Support</button><div class="mb"><div><div class="in">
+   <span style="font-weight:600;font-size:17px">Keep contemporary art open to everyone.</span>
+   <span style="font-weight:600">Membership<small class="s2">From $75 / year</small></span><span style="font-weight:600">Donate<small class="s2">Every gift supports free days</small></span><span style="font-weight:600">The Shop @ MCASD<small class="s2">Books, prints &amp; gifts</small></span>
+   <a class="go" href="#visit">Give today <span>→</span></a></div></div></div></div>
+  <div class="mi gr"><button aria-expanded="false">Membership</button><div class="mb"><div><div class="in">
+   <span style="font-size:22px;letter-spacing:-.01em">See it all, all year.</span>
+   <ul class="bul"><li>Free admission, every day</li><li>10% off at The Shop @ MCASD</li><li>Members-only previews &amp; events</li></ul>
+   <a class="go" href="#visit">Join now <span>→</span></a></div></div></div></div>
+  <div class="mfoot"><b data-today-short>Open today · 11 AM – 7 PM</b><br><span class="mut">700 Prospect Street, La Jolla</span></div>
+ </div>
+ <div class="mark bot" style="padding-top:8px"><span style="font-size:44px">SD</span></div>
+</div>
+
+<div id="toast" role="status" style="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#000;color:#fff;padding:12px 18px;font-size:14px;z-index:30;opacity:0;pointer-events:none;transition:opacity .2s"></div>
+
+<!-- ================= MOBILE LAYOUT (Palette Mobile) ================= -->
+<style>
+@media all{
+ body{font-size:16px}
+ .row{display:block;min-height:0!important}
+ .row>*{border-left:0;border-top:1.5px solid var(--lb)}
+ .row>*:first-child{border-top:0}
+ .f .ph{width:100%!important;align-self:stretch;padding-top:18px}
+ .f{transition:background-color .35s var(--e)}
+ .f.card .tap,.evr .tap{display:block}
+ .f.card.op,.evr .f.op{background:var(--fc)}
+ .f.card.op .eb,.evr .f.op .eb,.evr .f.op .t,.f.card.op .cta{color:var(--ink)}
+ .f.card.op .more,.evr .f.op .more{grid-template-rows:1fr;opacity:1}
+ .row:not(.evr)>.f:not(.card) .more{grid-template-rows:1fr;opacity:1}
+ #home .blocks{display:grid;grid-template-columns:1fr 1fr}
+ #home .blocks>*:first-child{grid-column:1/-1}
+ #home .blocks>*:nth-child(3){border-left:1.5px solid var(--lb)}
+ #home .blocks h2.sm{font-size:22px}
+ .xl{font-size:clamp(44px,12vw,64px)}
+ .lg{font-size:clamp(34px,9.5vw,48px)!important}
+ .sm{font-size:26px}
+ .eb{font-size:12px}
+ .evr .f{display:block}
+ .evr .when{display:flex;align-items:baseline;gap:12px}
+ .evr .when .eb{margin:0}
+ .evr .pic{margin-top:14px}
+ .mark{font-size:44px}
+ .ehead>*+*,.chead>*+*{border-top:0;padding-top:0}
+ .chead .dmonth,.chead .months{display:none}
+ .mmonth{display:flex;justify-content:space-between;align-items:center;font-size:20px;margin:18px 0 14px}
+ .mmonth button{background:none;border:0;color:var(--lb);font-size:22px;min-width:44px;min-height:44px;cursor:pointer}
+ .mmonth button:first-child{text-align:left;padding:0}.mmonth button:last-child{text-align:right;padding:0}
+ .evr .f{display:grid;grid-template-columns:96px minmax(0,1fr);gap:0 12px}
+ .evr .when{display:block}
+ .evr .when .eb{margin:0 0 4px}
+ .evr .when h3{font-size:28px}
+ .evr .what h3{font-size:19px;margin:4px 0 4px;line-height:1.2}
+ .evr .t{font-size:13px}
+ .evr .what .mut{font-size:13px!important}
+ .evr .pic,.evr .tap{grid-column:1/-1}
+ .dl{display:none}.ds{display:inline}
+ .ph1,.cpy,.dbr{display:none}.ph2{display:block}
+ .mark.bot{justify-content:space-between;align-items:flex-end}
+ .mark.bot>span{margin-left:auto}
+ .mcpy{display:block;font-size:12px;color:var(--mut);letter-spacing:0;line-height:1.2;padding-bottom:4px}
+ #visit .duo,#visit .quad{display:grid;grid-template-columns:1fr 1fr}
+ #visit .duo>*,#visit .quad>*{border-top:0;padding:18px 14px;font-size:13px}
+ #visit .duo>*:nth-child(2n),#visit .quad>*:nth-child(2n){border-left:1.5px solid var(--lb)}
+ #visit .quad>*:nth-child(n+3){border-top:1.5px solid var(--lb)}
+ #visit .duo .ph{order:-1;padding:0 0 12px}
+ #visit .duo h2.sm{font-size:16px;letter-spacing:-.01em;line-height:1.25}
+ #visit .duo p{font-size:12px!important;color:var(--mut)}
+ #visit .duo .eb{margin:0 0 6px}
+ #visit .quad .list li{font-size:13px;padding:9px 0}
+}
+</style>
+
+<script>
+{
+document.documentElement.classList.remove('nojs');
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const mobile=()=>true;
+const pages=['home','exhibitions','collection-galleries','visit','calendar'];
+const label={home:'',exhibitions:'Exhibitions','collection-galleries':'Exhibitions',visit:'Visit',calendar:'Calendar'};
+const curBg={home:'#fff',exhibitions:'var(--or)','collection-galleries':'var(--pk)',visit:'var(--ye)',calendar:'var(--gr)'};
+const menu=$('#menu'), openB=$('#openMenu');
+const toast=m=>{const t=$('#toast');t.textContent=m;t.style.opacity=1;clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.opacity=0,2200)};
+
+function closeMenu(){menu.classList.remove('open');openB.setAttribute('aria-expanded','false');document.body.style.overflow='';setFocus(null)}
+function setFocus(mi){
+  $$('.mi').forEach(x=>{const on=x===mi&&!x.classList.contains('op');x.classList.toggle('op',on);x.querySelector('button').setAttribute('aria-expanded',on)});
+  menu.classList.toggle('foc',!!$('.mi.op'));
+}
+$$('.mi>button').forEach(b=>b.addEventListener('click',()=>setFocus(b.parentElement)));
+openB.addEventListener('click',()=>{menu.classList.add('open');openB.setAttribute('aria-expanded','true');document.body.style.overflow='hidden';$('#closeMenu').focus()});
+$('#closeMenu').addEventListener('click',closeMenu);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
+
+function route(){
+  let p=location.hash.slice(1); if(!pages.includes(p)) p='home';
+  document.body.dataset.p=p;
+  pages.forEach(x=>$('#'+x).classList.toggle('on',x===p));
+  const c=$('#cur'); c.textContent=label[p]; c.style.background=curBg[p]; c.href='#'+p;
+  $$('.f.op').forEach(x=>x.classList.remove('op'));
+  closeMenu(); window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',route);
+
+// grid cells: desktop click navigates, mobile tap expands cards (Collapsed ↔ Expanded, Smart Animate 350ms)
+document.addEventListener('click',e=>{
+  const pr=e.target.closest('[data-proto]'); if(pr){e.preventDefault();toast(pr.dataset.proto);return}
+  if(e.target.closest('a,button,input,form')) return;
+  const f=e.target.closest('.f'); if(!f) return;
+  if(mobile() && (f.classList.contains('card')||f.closest('.evr'))){
+    const on=!f.classList.contains('op'); f.classList.toggle('op',on);
+    const t=f.querySelector('.tap'); if(t) t.textContent=on?'Tap to close':'Tap for details +';
+    return;
+  }
+  if(f.dataset.go) location.hash=f.dataset.go;
+});
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Enter'&&e.key!==' ') return;
+  const f=e.target.closest&&e.target.closest('.f'); if(!f||e.target!==f) return;
+  e.preventDefault(); if(f.dataset.go) location.hash=f.dataset.go;
+});
+
+// today's hours
+const d=(new Date().getDay()+6)%7, hrs=d<3?null:(d===6?'11 AM – 5 PM':'11 AM – 7 PM');
+const rows=[['Mon – Wed','Closed',[0,1,2]],['Thu','11 AM – 7 PM',[3]],['Fri – Sat','11 AM – 7 PM',[4,5]],['Sun','11 AM – 5 PM',[6]]];
+$('#hours').innerHTML=rows.map(([a,b,ds])=>`<li class="${ds.includes(d)?'hl':''}"><span>${a}${ds.includes(d)?' · Today':''}</span><span>${b}</span></li>`).join('');
+const open=hrs?`Open today · ${hrs}`:'Closed today · Opens Thu 11 AM';
+$('[data-today-badge]').textContent=open; $('[data-today-short]').textContent=open;
+$('[data-today-big]').innerHTML=hrs?`Open<br>${hrs}`:'Closed today<br>Open Thu 11 AM';
+$('[data-today-eb]').textContent=hrs?'Open today':'Closed today'; $('[data-today-hrs]').textContent=hrs||'Opens Thu 11 AM';
+
+// exhibitions filter
+$$('[data-f]').forEach(b=>b.addEventListener('click',()=>{
+  $$('[data-f]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  $$('#exhibitions .ex').forEach(s=>s.hidden=s.dataset.s!==b.dataset.f);
+}));
+
+// calendar (rows grow +170px, fill green, reveal more on hover — Figma "Grid / Calendar")
+const ev=[
+ ['Friday','Oct 30','5 – 10 PM','Spooky Sessions: Halloween Jazz Night','Music & Nights',['music'],'ev1','Crowd on the museum terrace at a night event','A Halloween edition of jazz night with Future is Color Studio Sessions — live music, costumes, and the galleries after dark.','Get tickets →','#visit','Fri'],
+ ['Thursday','Nov 5','3:30 – 5:30 PM','MCA in SD: University Heights Public Library (Offsite)','Free · Family',['free','family'],'ev2','Children drawing at a table','Bring the family for a free, hands-on art adventure! This program is offsite at University Heights Public Library.','Details →','','Thu'],
+ ['Thursday','Nov 5','Reservations 5 – 8 PM · $95 per person','Chef’s Dinner: The Study of Citrus','Food · The Kitchen at MCASD',['food'],'ev3','Diners at tables with an ocean view','A monthly five-course dinner celebrates the season with fresh ingredients and luxury proteins.','Reserve a table →','','Thu'],
+ ['Thu – Sun','Nov 12–15','Thu – Sat 11 AM – 7 PM · Sun 11 AM – 5 PM','“Bridging Barrios” Showcase','Showcase',['free'],'ev4','Visitor looking at framed photographs','Artists and students from Bridging Barrios share stories of resilience, community, and belonging.','RSVP →','','Thu – Sun'],
+ ['Thursday','Nov 19','11 AM – 7 PM','Free Third Thursday','Free Day',['free','family'],'ev5','Visitors in a gallery with ocean windows','Free admission all day.','Plan your visit →','#visit','Thu'],
+ ['Thursday','Nov 19','5 – 6 PM','Public Tour: Focused Narratives','Tour',['tour'],'ev6','Group touring a gallery installation','A free conversational tour exploring themes in the museum’s permanent collection and special exhibitions.','RSVP →','','Thu'],
+];
+function drawEv(t){
+  const list=ev.filter(e=>t==='all'||e[5].includes(t));
+  $('#events').innerHTML=list.map(e=>`<div class="row evr"><article class="f" tabindex="0"><div class="when"><p class="eb"><span class="dl">${e[0]}</span><span class="ds">${e[11]}</span></p><h3>${e[1]}</h3></div><div class="what"><p class="t">${e[2]}</p><h3>${e[3]}</h3><p class="mut" style="font-size:15px">${e[4]}</p><div class="more"><div><p class="sub" style="max-width:60ch">${e[8]}</p><a class="cta" href="${e[10]||'#calendar'}"${e[10]?'':' data-proto="Booking isn’t connected in this prototype."'}>${e[9]}</a></div></div></div><div class="pic"><img src="img/${e[6]}.jpg" alt="${e[7]}" loading="lazy"></div><p class="tap">Tap for details +</p></article></div>`).join('');
+  $('#noev').style.display=list.length?'none':'block';
+}
+$$('[data-t]').forEach(b=>b.addEventListener('click',()=>{$$('[data-t]').forEach(x=>x.setAttribute('aria-pressed',x===b));drawEv(b.dataset.t)}));
+drawEv('all');
+
+$('#news').addEventListener('submit',e=>{e.preventDefault();toast('Prototype — no email is sent.');});
+route();
+}
+</script>
+<style>
+html{background:#e6ecee}
+body{max-width:430px;margin:0 auto;min-height:100vh;box-shadow:0 0 0 1px rgba(0,0,0,.06),0 20px 60px rgba(0,0,0,.12)}
+.wrap{padding:14px 14px 24px}
+.row>*{padding:24px 18px}
+.pad{padding:12px!important}
+.menu{left:50%;right:auto;width:min(100%,430px);margin-left:calc(min(100%,430px) / -2)}
+#toast{max-width:400px}
+</style>
+</body>
+</html>
